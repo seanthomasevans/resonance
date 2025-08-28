@@ -1,0 +1,17 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(cp:*)",
+      "Bash(rm:*)",
+      "Bash(xcodebuild:*)",
+      "Read(//Users/seanthomasevans/Desktop/**)",
+      "Read(//Users/seanthomasevans/Library/Logs/DiagnosticReports/**)",
+      "Read(//Users/seanthomasevans/workspace/breath-app/BreathPractice/BreathPractice Watch App/**)"
+    ],
+    "deny": [],
+    "ask": [],
+    "additionalDirectories": [
+      "/Users/seanthomasevans/workspace/breath-app"
+    ]
+  }
+}
