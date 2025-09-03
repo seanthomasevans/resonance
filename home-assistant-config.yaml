@@ -1,0 +1,57 @@
+# Add this to your Home Assistant configuration.yaml
+# No access token needed - HA pulls from Resonance
+
+rest:
+  - scan_interval: 1
+    resource: http://localhost:3000/biometrics
+    sensor:
+      - name: "Heart Rate"
+        value_template: "{{ value_json.heartRate | round(0) }}"
+        unit_of_measurement: "BPM"
+        device_class: "heart_rate"
+        icon: "mdi:heart-pulse"
+        
+      - name: "Heart Rate Variability"
+        value_template: "{{ value_json.heartRateVariability | round(1) }}"
+        unit_of_measurement: "ms"
+        icon: "mdi:heart"
+        
+      - name: "Respiratory Rate"
+        value_template: "{{ value_json.respiratoryRate }}"
+        unit_of_measurement: "/min"
+        icon: "mdi:lungs"
+        
+      - name: "Oxygen Saturation"
+        value_template: "{{ value_json.oxygenSaturation }}"
+        unit_of_measurement: "%"
+        icon: "mdi:water-percent"
+
+# Alternative: Individual REST sensors (if above doesn't work)
+sensor:
+  - platform: rest
+    name: "Biometric Heart Rate"
+    resource: http://localhost:3000/biometrics/heartRate
+    value_template: "{{ value_json.heartRate | round(0) }}"
+    unit_of_measurement: "BPM"
+    scan_interval: 1
+    
+  - platform: rest
+    name: "Biometric HRV"
+    resource: http://localhost:3000/biometrics/heartRateVariability
+    value_template: "{{ value_json.heartRateVariability | round(1) }}"
+    unit_of_measurement: "ms"
+    scan_interval: 1
+    
+  - platform: rest
+    name: "Biometric Respiratory"
+    resource: http://localhost:3000/biometrics/respiratoryRate
+    value_template: "{{ value_json.respiratoryRate }}"
+    unit_of_measurement: "/min"
+    scan_interval: 1
+    
+  - platform: rest
+    name: "Biometric O2"
+    resource: http://localhost:3000/biometrics/oxygenSaturation
+    value_template: "{{ value_json.oxygenSaturation }}"
+    unit_of_measurement: "%"
+    scan_interval: 1

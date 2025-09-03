@@ -1,0 +1,78 @@
+# Home Assistant Dashboard Card for Biometric Data
+# Add this to your Lovelace dashboard
+
+type: vertical-stack
+cards:
+  - type: markdown
+    content: |
+      # 🍎 Apple Watch Biometrics
+      Real-time data from Resonance
+      
+  - type: horizontal-stack
+    cards:
+      - type: gauge
+        entity: sensor.apple_watch_heart_rate
+        name: Heart Rate
+        unit: BPM
+        min: 40
+        max: 180
+        needle: true
+        severity:
+          green: 60
+          yellow: 100
+          red: 140
+          
+      - type: gauge
+        entity: sensor.apple_watch_oxygen_saturation
+        name: O2 Saturation
+        unit: '%'
+        min: 85
+        max: 100
+        needle: true
+        severity:
+          red: 90
+          yellow: 95
+          green: 98
+          
+  - type: entities
+    entities:
+      - entity: sensor.apple_watch_heart_rate
+        name: Heart Rate
+        icon: mdi:heart-pulse
+        
+      - entity: sensor.apple_watch_hrv
+        name: Heart Rate Variability
+        icon: mdi:heart
+        
+      - entity: sensor.apple_watch_respiratory_rate
+        name: Respiratory Rate
+        icon: mdi:lungs
+        
+      - entity: sensor.apple_watch_oxygen_saturation
+        name: Oxygen Saturation
+        icon: mdi:water-percent
+        
+  - type: history-graph
+    title: Biometric Trends
+    hours_to_show: 1
+    refresh_interval: 1
+    entities:
+      - entity: sensor.apple_watch_heart_rate
+        name: Heart Rate
+      - entity: sensor.apple_watch_respiratory_rate
+        name: Respiratory
+
+# Alternative: Mini Graph Card (install via HACS)
+# type: custom:mini-graph-card
+# name: Heart Rate
+# icon: mdi:heart-pulse
+# hours_to_show: 0.5
+# points_per_hour: 120
+# line_width: 2
+# animate: true
+# entities:
+#   - entity: sensor.apple_watch_heart_rate
+#     color: '#ff0000'
+# show:
+#   labels: true
+#   points: false

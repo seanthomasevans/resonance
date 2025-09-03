@@ -1,0 +1,52 @@
+# Simple flash every second based on heart rate
+# This is easier to see and less intensive
+
+alias: "Zone1 Simple Heartbeat"
+description: "Simple heartbeat effect on zone1"
+mode: restart
+trigger:
+  - platform: state
+    entity_id: sensor.apple_watch_heart_rate
+variables:
+  bpm: "{{ states('sensor.apple_watch_heart_rate') | float(75) }}"
+  # Calculate flash interval in seconds (60 seconds / BPM)
+  interval: "{{ (60 / bpm) | round(2) }}"
+action:
+  - repeat:
+      while:
+        - condition: numeric_state
+          entity_id: sensor.apple_watch_heart_rate
+          above: 0
+      sequence:
+        # Turn on with color based on heart rate
+        - service: light.turn_on
+          target:
+            entity_id: light.zone1
+          data:
+            brightness: 255
+            color_name: >
+              {% if bpm < 60 %}
+                blue
+              {% elif bpm < 100 %}
+                green
+              {% elif bpm < 140 %}
+                yellow
+              {% else %}
+                red
+              {% endif %}
+            transition: 0.1
+        
+        # Stay on for 200ms (heartbeat pulse)
+        - delay:
+            milliseconds: 200
+        
+        # Turn off
+        - service: light.turn_off
+          target:
+            entity_id: light.zone1
+          data:
+            transition: 0.1
+        
+        # Wait for next beat
+        - delay:
+            seconds: "{{ interval - 0.3 }}"

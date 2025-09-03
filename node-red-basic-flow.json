@@ -1,0 +1,327 @@
+[
+    {
+        "id": "1",
+        "type": "tab",
+        "label": "Biometric Data Basic",
+        "disabled": false,
+        "info": "Basic flow without dashboard - displays in debug panel"
+    },
+    {
+        "id": "2",
+        "type": "inject",
+        "z": "1",
+        "name": "Poll every 1 second",
+        "props": [
+            {
+                "p": "payload"
+            }
+        ],
+        "repeat": "1",
+        "crontab": "",
+        "once": true,
+        "onceDelay": 0.1,
+        "topic": "",
+        "payload": "",
+        "payloadType": "date",
+        "x": 150,
+        "y": 100,
+        "wires": [
+            [
+                "3"
+            ]
+        ]
+    },
+    {
+        "id": "3",
+        "type": "http request",
+        "z": "1",
+        "name": "Get Biometrics",
+        "method": "GET",
+        "ret": "obj",
+        "paytoqs": "ignore",
+        "url": "http://host.docker.internal:3000/biometrics",
+        "tls": "",
+        "persist": false,
+        "proxy": "",
+        "authType": "",
+        "x": 360,
+        "y": 100,
+        "wires": [
+            [
+                "4",
+                "5",
+                "6",
+                "7",
+                "8",
+                "9"
+            ]
+        ]
+    },
+    {
+        "id": "4",
+        "type": "change",
+        "z": "1",
+        "name": "Extract Heart Rate",
+        "rules": [
+            {
+                "t": "set",
+                "p": "payload",
+                "pt": "msg",
+                "to": "payload.heartRate",
+                "tot": "msg"
+            },
+            {
+                "t": "set",
+                "p": "topic",
+                "pt": "msg",
+                "to": "Heart Rate (BPM)",
+                "tot": "str"
+            }
+        ],
+        "action": "",
+        "property": "",
+        "from": "",
+        "to": "",
+        "reg": false,
+        "x": 590,
+        "y": 60,
+        "wires": [
+            [
+                "10"
+            ]
+        ]
+    },
+    {
+        "id": "5",
+        "type": "change",
+        "z": "1",
+        "name": "Extract HRV",
+        "rules": [
+            {
+                "t": "set",
+                "p": "payload",
+                "pt": "msg",
+                "to": "payload.heartRateVariability",
+                "tot": "msg"
+            },
+            {
+                "t": "set",
+                "p": "topic",
+                "pt": "msg",
+                "to": "HRV (ms)",
+                "tot": "str"
+            }
+        ],
+        "action": "",
+        "property": "",
+        "from": "",
+        "to": "",
+        "reg": false,
+        "x": 570,
+        "y": 100,
+        "wires": [
+            [
+                "11"
+            ]
+        ]
+    },
+    {
+        "id": "6",
+        "type": "change",
+        "z": "1",
+        "name": "Extract Respiratory",
+        "rules": [
+            {
+                "t": "set",
+                "p": "payload",
+                "pt": "msg",
+                "to": "payload.respiratoryRate",
+                "tot": "msg"
+            },
+            {
+                "t": "set",
+                "p": "topic",
+                "pt": "msg",
+                "to": "Respiratory Rate (/min)",
+                "tot": "str"
+            }
+        ],
+        "action": "",
+        "property": "",
+        "from": "",
+        "to": "",
+        "reg": false,
+        "x": 590,
+        "y": 140,
+        "wires": [
+            [
+                "12"
+            ]
+        ]
+    },
+    {
+        "id": "7",
+        "type": "change",
+        "z": "1",
+        "name": "Extract O2",
+        "rules": [
+            {
+                "t": "set",
+                "p": "payload",
+                "pt": "msg",
+                "to": "payload.oxygenSaturation",
+                "tot": "msg"
+            },
+            {
+                "t": "set",
+                "p": "topic",
+                "pt": "msg",
+                "to": "O2 Saturation (%)",
+                "tot": "str"
+            }
+        ],
+        "action": "",
+        "property": "",
+        "from": "",
+        "to": "",
+        "reg": false,
+        "x": 570,
+        "y": 180,
+        "wires": [
+            [
+                "13"
+            ]
+        ]
+    },
+    {
+        "id": "8",
+        "type": "debug",
+        "z": "1",
+        "name": "Full JSON Data",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "payload",
+        "targetType": "msg",
+        "statusVal": "",
+        "statusType": "auto",
+        "x": 580,
+        "y": 220,
+        "wires": []
+    },
+    {
+        "id": "9",
+        "type": "function",
+        "z": "1",
+        "name": "Format Status",
+        "func": "// Format all biometric data into a readable status\nconst hr = Math.round(msg.payload.heartRate);\nconst hrv = Math.round(msg.payload.heartRateVariability);\nconst resp = msg.payload.respiratoryRate;\nconst o2 = msg.payload.oxygenSaturation;\n\nmsg.payload = `❤️ ${hr} BPM | HRV: ${hrv}ms | 🫁 ${resp}/min | O₂: ${o2}%`;\nmsg.topic = \"Biometric Status\";\n\nreturn msg;",
+        "outputs": 1,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 580,
+        "y": 260,
+        "wires": [
+            [
+                "14"
+            ]
+        ]
+    },
+    {
+        "id": "10",
+        "type": "debug",
+        "z": "1",
+        "name": "Heart Rate",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": true,
+        "complete": "payload",
+        "targetType": "msg",
+        "statusVal": "payload",
+        "statusType": "msg",
+        "x": 770,
+        "y": 60,
+        "wires": []
+    },
+    {
+        "id": "11",
+        "type": "debug",
+        "z": "1",
+        "name": "HRV",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": true,
+        "complete": "payload",
+        "targetType": "msg",
+        "statusVal": "payload",
+        "statusType": "msg",
+        "x": 750,
+        "y": 100,
+        "wires": []
+    },
+    {
+        "id": "12",
+        "type": "debug",
+        "z": "1",
+        "name": "Respiratory",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": true,
+        "complete": "payload",
+        "targetType": "msg",
+        "statusVal": "payload",
+        "statusType": "msg",
+        "x": 770,
+        "y": 140,
+        "wires": []
+    },
+    {
+        "id": "13",
+        "type": "debug",
+        "z": "1",
+        "name": "O2 Saturation",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": true,
+        "complete": "payload",
+        "targetType": "msg",
+        "statusVal": "payload",
+        "statusType": "msg",
+        "x": 780,
+        "y": 180,
+        "wires": []
+    },
+    {
+        "id": "14",
+        "type": "debug",
+        "z": "1",
+        "name": "Status Summary",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": true,
+        "complete": "payload",
+        "targetType": "msg",
+        "statusVal": "payload",
+        "statusType": "msg",
+        "x": 790,
+        "y": 260,
+        "wires": []
+    },
+    {
+        "id": "15",
+        "type": "comment",
+        "z": "1",
+        "name": "Basic Biometric Data Flow",
+        "info": "This flow fetches biometric data from Resonance server and displays in debug panel.\n\nTo install dashboard nodes:\n1. Click menu → Manage palette\n2. Install tab\n3. Search for: node-red-dashboard\n4. Click install\n\nOr via Docker:\ndocker exec -it nodered npm install node-red-dashboard",
+        "x": 150,
+        "y": 40,
+        "wires": []
+    }
+]

@@ -1,6 +1,7 @@
 import express from 'express';
 import { OSCServer } from './osc/OSCServer';
 import { WebSocketServer } from './server/WebSocketServer';
+import { biometricStore } from './store/BiometricStore';
 import * as dotenv from 'dotenv';
 
 dotenv.config();
@@ -23,6 +24,28 @@ app.get('/health', (req, res) => {
       osc: `Running on port ${OSC_PORT}, sending to port ${OSC_TARGET_PORT}`
     }
   });
+});
+
+// Get all latest biometric data
+app.get('/biometrics', (req, res) => {
+  res.json(biometricStore.getLatest());
+});
+
+// Get specific biometric value
+app.get('/biometrics/:metric', (req, res) => {
+  const metric = req.params.metric;
+  const value = biometricStore.getLatestValue(metric as any);
+  
+  if (value === undefined) {
+    res.status(404).json({ error: `Metric ${metric} not found` });
+  } else {
+    res.json({ [metric]: value });
+  }
+});
+
+// Get biometric history
+app.get('/biometrics-history', (req, res) => {
+  res.json(biometricStore.getHistory());
 });
 
 async function start() {

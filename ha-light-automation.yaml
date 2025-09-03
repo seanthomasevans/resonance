@@ -1,0 +1,150 @@
+# Home Assistant Automation for Heart Rate Light Flashing
+# Add this to your automations.yaml or create via UI
+
+# Flash light with heartbeat rhythm
+automation:
+  - alias: "Heartbeat Light Flash"
+    id: "heartbeat_light_flash"
+    description: "Flash light in sync with heart rate"
+    trigger:
+      - platform: state
+        entity_id: sensor.apple_watch_heart_rate
+    condition:
+      - condition: numeric_state
+        entity_id: sensor.apple_watch_heart_rate
+        above: 0
+    action:
+      - repeat:
+          count: 1
+          sequence:
+            # Turn light on (red for heartbeat effect)
+            - service: light.turn_on
+              target:
+                entity_id: light.your_light_name  # CHANGE THIS TO YOUR LIGHT
+              data:
+                rgb_color: [255, 0, 0]
+                brightness: 255
+                transition: 0
+            
+            # Calculate delay based on heart rate (60000ms / BPM / 2)
+            - delay:
+                milliseconds: "{{ (30000 / states('sensor.apple_watch_heart_rate') | float) | int }}"
+            
+            # Turn light off
+            - service: light.turn_off
+              target:
+                entity_id: light.your_light_name  # CHANGE THIS TO YOUR LIGHT
+              data:
+                transition: 0
+            
+            # Same delay for off period
+            - delay:
+                milliseconds: "{{ (30000 / states('sensor.apple_watch_heart_rate') | float) | int }}"
+
+# Alternative: Simple flash every heartbeat
+  - alias: "Simple Heartbeat Flash"
+    id: "simple_heartbeat_flash"
+    description: "Quick flash on each heartbeat"
+    mode: restart
+    trigger:
+      - platform: state
+        entity_id: sensor.apple_watch_heart_rate
+    action:
+      - service: light.turn_on
+        target:
+          entity_id: light.your_light_name  # CHANGE THIS
+        data:
+          flash: short
+
+# Breathing effect with respiratory rate
+  - alias: "Breathing Light Effect"
+    id: "breathing_light_effect"
+    description: "Light breathes with respiratory rate"
+    trigger:
+      - platform: time_pattern
+        seconds: "/2"
+    condition:
+      - condition: numeric_state
+        entity_id: sensor.apple_watch_respiratory_rate
+        above: 0
+    action:
+      - service: light.turn_on
+        target:
+          entity_id: light.your_light_name  # CHANGE THIS
+        data:
+          brightness: 255
+          transition: "{{ (60 / states('sensor.apple_watch_respiratory_rate') | float / 2) | int }}"
+      - delay:
+          seconds: "{{ (60 / states('sensor.apple_watch_respiratory_rate') | float / 2) | int }}"
+      - service: light.turn_on
+        target:
+          entity_id: light.your_light_name  # CHANGE THIS
+        data:
+          brightness: 50
+          transition: "{{ (60 / states('sensor.apple_watch_respiratory_rate') | float / 2) | int }}"
+      - delay:
+          seconds: "{{ (60 / states('sensor.apple_watch_respiratory_rate') | float / 2) | int }}"
+
+# Color based on heart rate zones
+  - alias: "Heart Rate Zone Colors"
+    id: "heart_rate_zone_colors"
+    description: "Change light color based on heart rate zone"
+    trigger:
+      - platform: state
+        entity_id: sensor.apple_watch_heart_rate
+    action:
+      - choose:
+          # Resting (< 60 BPM) - Blue
+          - conditions:
+              - condition: numeric_state
+                entity_id: sensor.apple_watch_heart_rate
+                below: 60
+            sequence:
+              - service: light.turn_on
+                target:
+                  entity_id: light.your_light_name  # CHANGE THIS
+                data:
+                  rgb_color: [0, 0, 255]
+                  brightness: 150
+          
+          # Normal (60-100 BPM) - Green
+          - conditions:
+              - condition: numeric_state
+                entity_id: sensor.apple_watch_heart_rate
+                above: 59
+                below: 101
+            sequence:
+              - service: light.turn_on
+                target:
+                  entity_id: light.your_light_name  # CHANGE THIS
+                data:
+                  rgb_color: [0, 255, 0]
+                  brightness: 200
+          
+          # Elevated (101-140 BPM) - Yellow
+          - conditions:
+              - condition: numeric_state
+                entity_id: sensor.apple_watch_heart_rate
+                above: 100
+                below: 141
+            sequence:
+              - service: light.turn_on
+                target:
+                  entity_id: light.your_light_name  # CHANGE THIS
+                data:
+                  rgb_color: [255, 255, 0]
+                  brightness: 255
+          
+          # High (> 140 BPM) - Red
+          - conditions:
+              - condition: numeric_state
+                entity_id: sensor.apple_watch_heart_rate
+                above: 140
+            sequence:
+              - service: light.turn_on
+                target:
+                  entity_id: light.your_light_name  # CHANGE THIS
+                data:
+                  rgb_color: [255, 0, 0]
+                  brightness: 255
+                  flash: long

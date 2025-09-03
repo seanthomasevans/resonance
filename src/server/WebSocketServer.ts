@@ -1,6 +1,7 @@
 import { WebSocketServer as WSServer } from 'ws';
 import { BiometricData } from '../types/biometrics';
 import { OSCServer } from '../osc/OSCServer';
+import { biometricStore } from '../store/BiometricStore';
 
 export class WebSocketServer {
   private wss: WSServer;
@@ -25,6 +26,9 @@ export class WebSocketServer {
           if (data.type === 'biometrics') {
             const biometrics: BiometricData = data.payload;
             console.log('Received biometric data:', biometrics);
+            
+            // Store in BiometricStore for HTTP access
+            biometricStore.updateData(biometrics);
             
             // Forward to OSC
             this.oscServer.sendBiometrics(biometrics);

@@ -1,0 +1,40 @@
+# Heartbeat Light Automation for light.zone1
+# Add this to Home Assistant via Automations UI
+
+alias: "Zone1 Heartbeat Flash"
+description: "Flash zone1 light with heartbeat rhythm"
+mode: single
+trigger:
+  - platform: time_pattern
+    seconds: "/1"
+condition:
+  - condition: numeric_state
+    entity_id: sensor.apple_watch_heart_rate
+    above: 0
+action:
+  - repeat:
+      count: "{{ states('sensor.apple_watch_heart_rate') | int }}"
+      sequence:
+        # Quick flash on
+        - service: light.turn_on
+          target:
+            entity_id: light.zone1
+          data:
+            brightness: 255
+            transition: 0
+        
+        # Short on duration (100ms)
+        - delay:
+            milliseconds: 100
+        
+        # Flash off
+        - service: light.turn_off
+          target:
+            entity_id: light.zone1
+          data:
+            transition: 0
+        
+        # Calculate delay for realistic heartbeat timing
+        # (60000ms per minute / heart rate) - 100ms for the flash
+        - delay:
+            milliseconds: "{{ ((60000 / states('sensor.apple_watch_heart_rate') | float) - 100) | int }}"

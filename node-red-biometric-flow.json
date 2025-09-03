@@ -1,0 +1,376 @@
+[
+    {
+        "id": "1",
+        "type": "tab",
+        "label": "Biometric Data",
+        "disabled": false,
+        "info": "Receives biometric data from Resonance server"
+    },
+    {
+        "id": "2",
+        "type": "inject",
+        "z": "1",
+        "name": "Every 1 second",
+        "props": [
+            {
+                "p": "payload"
+            },
+            {
+                "p": "topic",
+                "vt": "str"
+            }
+        ],
+        "repeat": "1",
+        "crontab": "",
+        "once": true,
+        "onceDelay": 0.1,
+        "topic": "",
+        "payload": "",
+        "payloadType": "date",
+        "x": 140,
+        "y": 100,
+        "wires": [
+            [
+                "3"
+            ]
+        ]
+    },
+    {
+        "id": "3",
+        "type": "http request",
+        "z": "1",
+        "name": "Get Biometrics",
+        "method": "GET",
+        "ret": "obj",
+        "paytoqs": "ignore",
+        "url": "http://host.docker.internal:3000/biometrics",
+        "tls": "",
+        "persist": false,
+        "proxy": "",
+        "authType": "",
+        "x": 340,
+        "y": 100,
+        "wires": [
+            [
+                "4",
+                "5",
+                "6",
+                "7",
+                "8"
+            ]
+        ]
+    },
+    {
+        "id": "4",
+        "type": "change",
+        "z": "1",
+        "name": "Extract Heart Rate",
+        "rules": [
+            {
+                "t": "set",
+                "p": "payload",
+                "pt": "msg",
+                "to": "payload.heartRate",
+                "tot": "msg"
+            },
+            {
+                "t": "set",
+                "p": "topic",
+                "pt": "msg",
+                "to": "Heart Rate",
+                "tot": "str"
+            }
+        ],
+        "action": "",
+        "property": "",
+        "from": "",
+        "to": "",
+        "reg": false,
+        "x": 570,
+        "y": 60,
+        "wires": [
+            [
+                "9",
+                "14"
+            ]
+        ]
+    },
+    {
+        "id": "5",
+        "type": "change",
+        "z": "1",
+        "name": "Extract HRV",
+        "rules": [
+            {
+                "t": "set",
+                "p": "payload",
+                "pt": "msg",
+                "to": "payload.heartRateVariability",
+                "tot": "msg"
+            },
+            {
+                "t": "set",
+                "p": "topic",
+                "pt": "msg",
+                "to": "HRV",
+                "tot": "str"
+            }
+        ],
+        "action": "",
+        "property": "",
+        "from": "",
+        "to": "",
+        "reg": false,
+        "x": 550,
+        "y": 100,
+        "wires": [
+            [
+                "10",
+                "14"
+            ]
+        ]
+    },
+    {
+        "id": "6",
+        "type": "change",
+        "z": "1",
+        "name": "Extract Respiratory",
+        "rules": [
+            {
+                "t": "set",
+                "p": "payload",
+                "pt": "msg",
+                "to": "payload.respiratoryRate",
+                "tot": "msg"
+            },
+            {
+                "t": "set",
+                "p": "topic",
+                "pt": "msg",
+                "to": "Respiratory Rate",
+                "tot": "str"
+            }
+        ],
+        "action": "",
+        "property": "",
+        "from": "",
+        "to": "",
+        "reg": false,
+        "x": 570,
+        "y": 140,
+        "wires": [
+            [
+                "11",
+                "14"
+            ]
+        ]
+    },
+    {
+        "id": "7",
+        "type": "change",
+        "z": "1",
+        "name": "Extract O2",
+        "rules": [
+            {
+                "t": "set",
+                "p": "payload",
+                "pt": "msg",
+                "to": "payload.oxygenSaturation",
+                "tot": "msg"
+            },
+            {
+                "t": "set",
+                "p": "topic",
+                "pt": "msg",
+                "to": "O2 Saturation",
+                "tot": "str"
+            }
+        ],
+        "action": "",
+        "property": "",
+        "from": "",
+        "to": "",
+        "reg": false,
+        "x": 550,
+        "y": 180,
+        "wires": [
+            [
+                "12",
+                "14"
+            ]
+        ]
+    },
+    {
+        "id": "8",
+        "type": "debug",
+        "z": "1",
+        "name": "All Data",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "payload",
+        "targetType": "msg",
+        "statusVal": "",
+        "statusType": "auto",
+        "x": 540,
+        "y": 220,
+        "wires": []
+    },
+    {
+        "id": "9",
+        "type": "ui_gauge",
+        "z": "1",
+        "name": "Heart Rate Gauge",
+        "group": "15",
+        "order": 1,
+        "width": 6,
+        "height": 4,
+        "gtype": "gage",
+        "title": "Heart Rate",
+        "label": "BPM",
+        "format": "{{value}}",
+        "min": "40",
+        "max": "180",
+        "colors": [
+            "#00b500",
+            "#e6e600",
+            "#ca3838"
+        ],
+        "seg1": "80",
+        "seg2": "120",
+        "x": 790,
+        "y": 60,
+        "wires": []
+    },
+    {
+        "id": "10",
+        "type": "ui_text",
+        "z": "1",
+        "group": "15",
+        "order": 2,
+        "width": 6,
+        "height": 1,
+        "name": "HRV Display",
+        "label": "HRV",
+        "format": "{{msg.payload | number:1}} ms",
+        "layout": "row-spread",
+        "x": 770,
+        "y": 100,
+        "wires": []
+    },
+    {
+        "id": "11",
+        "type": "ui_text",
+        "z": "1",
+        "group": "15",
+        "order": 3,
+        "width": 6,
+        "height": 1,
+        "name": "Respiratory Display",
+        "label": "Respiratory Rate",
+        "format": "{{msg.payload}} /min",
+        "layout": "row-spread",
+        "x": 790,
+        "y": 140,
+        "wires": []
+    },
+    {
+        "id": "12",
+        "type": "ui_gauge",
+        "z": "1",
+        "name": "O2 Gauge",
+        "group": "15",
+        "order": 4,
+        "width": 6,
+        "height": 4,
+        "gtype": "gage",
+        "title": "O2 Saturation",
+        "label": "%",
+        "format": "{{value}}",
+        "min": "85",
+        "max": "100",
+        "colors": [
+            "#ca3838",
+            "#e6e600",
+            "#00b500"
+        ],
+        "seg1": "90",
+        "seg2": "95",
+        "x": 760,
+        "y": 180,
+        "wires": []
+    },
+    {
+        "id": "13",
+        "type": "comment",
+        "z": "1",
+        "name": "Biometric Data Flow",
+        "info": "This flow fetches biometric data from the Resonance server every second and displays it on a dashboard.\n\nMake sure:\n1. Resonance server is running on port 3000\n2. iPhone/Watch app is connected and streaming data\n3. Dashboard is accessible at http://localhost:1880/ui",
+        "x": 130,
+        "y": 40,
+        "wires": []
+    },
+    {
+        "id": "14",
+        "type": "ui_chart",
+        "z": "1",
+        "name": "Biometric Chart",
+        "group": "15",
+        "order": 5,
+        "width": 12,
+        "height": 6,
+        "label": "Biometric Trends",
+        "chartType": "line",
+        "legend": "true",
+        "xformat": "HH:mm:ss",
+        "interpolate": "linear",
+        "nodata": "Waiting for data...",
+        "dot": false,
+        "ymin": "",
+        "ymax": "",
+        "removeOlder": "5",
+        "removeOlderPoints": "",
+        "removeOlderUnit": "60",
+        "cutout": 0,
+        "useOneColor": false,
+        "useUTC": false,
+        "colors": [
+            "#1f77b4",
+            "#aec7e8",
+            "#ff7f0e",
+            "#2ca02c",
+            "#98df8a",
+            "#d62728",
+            "#ff9896",
+            "#9467bd",
+            "#c5b0d5"
+        ],
+        "outputs": 1,
+        "useDifferentColor": false,
+        "x": 780,
+        "y": 240,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "15",
+        "type": "ui_group",
+        "name": "Biometric Data",
+        "tab": "16",
+        "order": 1,
+        "disp": true,
+        "width": "12",
+        "collapse": false
+    },
+    {
+        "id": "16",
+        "type": "ui_tab",
+        "name": "Resonance Biometrics",
+        "icon": "dashboard",
+        "order": 1,
+        "disabled": false,
+        "hidden": false
+    }
+]
